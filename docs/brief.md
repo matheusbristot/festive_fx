@@ -6,4 +6,4 @@ Use the original Brazilian banking demo (docs/index.html) as the primary visual 
 
 The six-campaign Canvas reference and a native Flutter implementation are available. The Flutter example cycles through the six effects. Compare the two renderers before release, especially wing motion, particle density, contrast and fade boundaries. Add golden tests and measure frame times on a low-end device in profile mode.
 
-After demo review, create the public repository, set the repository URL in pubspec.yaml, verify CI and run dart pub publish --dry-run. Obtain approval before the first manual release.
+Before release, verify CI and run dart pub publish --dry-run. Obtain approval before the first manual release.
