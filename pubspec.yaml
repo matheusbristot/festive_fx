@@ -1,5 +1,5 @@
 name: festive_fx
-description: Lightweight animated snow and confetti overlays for Flutter apps with touch pass-through and reduced motion support.
+description: Lightweight animated seasonal overlays in Flutter apps with touch pass-through and reduced motion support.
 version: 0.1.0
 environment:
   sdk: '>=3.4.0 <4.0.0'

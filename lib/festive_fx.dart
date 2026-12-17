@@ -1,45 +1,64 @@
 import 'dart:math';
 import 'package:flutter/widgets.dart';
 
-/// Decorative effects available for [SeasonalOverlay].
-enum SeasonalEffect { snow, confetti, hearts, bats }
+/// Default particle count, descent rate and horizontal drift per campaign.
+enum SeasonalType {
+  snow(80, .125, 13),
+  hearts(23, .095, 18),
+  confetti(65, .175, 15),
+  bats(16, .12, 35),
+  eggs(21, .103, 12),
+  discounts(26, .145, 12);
 
-/// Paints a looping effect above a bounded child. Honors reduced motion.
+  const SeasonalType(this.count, this.rate, this.drift);
+  final int count;
+  final double rate, drift;
+}
+
+/// Use as a bounded overlay or wrap a child. Fade positions are height fractions.
 class SeasonalOverlay extends StatelessWidget {
   const SeasonalOverlay(
       {super.key,
-      required this.child,
-      this.effect = SeasonalEffect.snow,
-      this.enabled = true});
+      this.child = const SizedBox.expand(),
+      this.type = SeasonalType.snow,
+      this.enabled = true,
+      this.particleCount,
+      this.speed = 1,
+      this.scale = 1,
+      this.fadeStart = .35,
+      this.fadeEnd = .55})
+      : assert(particleCount == null || particleCount > 0),
+        assert(speed > 0 && speed < double.infinity),
+        assert(scale > 0 && scale < double.infinity),
+        assert(fadeStart >= 0 && fadeStart < fadeEnd && fadeEnd <= 1);
   final Widget child;
-  final SeasonalEffect effect;
+  final SeasonalType type;
   final bool enabled;
-
+  final int? particleCount;
+  final double speed, scale, fadeStart, fadeEnd;
   @override
   Widget build(BuildContext context) =>
       Stack(fit: StackFit.passthrough, children: [
         child,
         if (enabled && !MediaQuery.disableAnimationsOf(context))
           Positioned.fill(
-              child:
-                  IgnorePointer(child: RepaintBoundary(child: _Layer(effect)))),
+              child: IgnorePointer(child: RepaintBoundary(child: _Layer(this))))
       ]);
 }
 
 class _Layer extends StatefulWidget {
-  const _Layer(this.effect);
-  final SeasonalEffect effect;
+  const _Layer(this.config);
+  final SeasonalOverlay config;
   @override
   State<_Layer> createState() => _LayerState();
 }
 
 class _LayerState extends State<_Layer> with SingleTickerProviderStateMixin {
-  late final clock =
-      AnimationController(vsync: this, duration: const Duration(seconds: 12))
-        ..repeat();
+  late final clock = AnimationController.unbounded(vsync: this)
+    ..animateWith(_Seconds());
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(painter: _Particles(clock, widget.effect));
+      CustomPaint(painter: _Painter(clock, widget.config));
   @override
   void dispose() {
     clock.dispose();
@@ -47,69 +66,166 @@ class _LayerState extends State<_Layer> with SingleTickerProviderStateMixin {
   }
 }
 
-class _Particles extends CustomPainter {
-  _Particles(this.clock, this.effect) : super(repaint: clock);
-  final Animation<double> clock;
-  final SeasonalEffect effect;
-  static final heart = Path()
-    ..moveTo(0, 6)
-    ..cubicTo(-14, -3, -4, -10, 0, -5)
-    ..cubicTo(4, -10, 14, -3, 0, 6);
-  static final bat = Path()
-    ..moveTo(-13, -6)
-    ..lineTo(-3, -2)
-    ..lineTo(-2, -5)
-    ..lineTo(0, -3)
-    ..lineTo(2, -5)
-    ..lineTo(3, -2)
-    ..lineTo(13, -6)
-    ..quadraticBezierTo(9, -2, 10, 3)
-    ..quadraticBezierTo(4, 0, 0, 6)
-    ..quadraticBezierTo(-4, 0, -10, 3)
-    ..quadraticBezierTo(-9, -2, -13, -6);
-  static const colors = [
-    Color(0xffffbd42),
-    Color(0xfffc5079),
-    Color(0xff35dfbd),
-    Color(0xff938aff)
-  ];
+class _Seconds extends Simulation {
+  _Seconds();
   @override
-  void paint(Canvas canvas, Size size) {
-    final brush = Paint();
-    final t = clock.value;
-    canvas.clipRect(Offset.zero & size);
-    for (var i = 0; i < 85; i++) {
-      final phase = 2 * pi * (t + i * .618);
-      final x = (i * .618034 % 1) * size.width + 14 * sin(phase);
-      final y = ((i * .371 + t * (1 + i % 3)) % 1) * (size.height + 20) - 10;
-      if (effect == SeasonalEffect.hearts || effect == SeasonalEffect.bats) {
-        if (i >= 32) break;
-        final flying = effect == SeasonalEffect.bats;
-        canvas.save();
-        canvas.translate(x, size.height - y);
-        canvas.rotate(.35 * sin(phase * 2));
-        if (flying) canvas.scale(1, .65 + .35 * sin(phase * 16));
-        canvas.drawPath(
-            flying ? bat : heart,
-            brush
-              ..color =
-                  flying ? const Color(0xffac82fa) : const Color(0xfffa517c));
-        canvas.restore();
-      } else if (effect == SeasonalEffect.snow) {
-        canvas.drawCircle(
-            Offset(x, y), 1.2 + i % 3, brush..color = const Color(0xccffffff));
-      } else {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate(phase * 3);
-        canvas.drawRect(
-            const Rect.fromLTWH(-2, -5, 4, 10), brush..color = colors[i % 4]);
-        canvas.restore();
-      }
-    }
+  double x(double time) => time;
+  @override
+  double dx(double time) => 1;
+  @override
+  bool isDone(double time) => false;
+}
+
+class _Painter extends CustomPainter {
+  _Painter(this.clock, this.config) : super(repaint: clock);
+  final Animation<double> clock;
+  final SeasonalOverlay config;
+  static final heart = Path()
+    ..moveTo(0, 7)
+    ..cubicTo(-16, -4, -4, -11, 0, -5)
+    ..cubicTo(4, -11, 16, -4, 0, 7);
+  static final bat = Path()
+    ..moveTo(-16, -7)
+    ..quadraticBezierTo(-8, -10, -2, -2)
+    ..lineTo(-3, -7)
+    ..lineTo(0, -4)
+    ..lineTo(3, -7)
+    ..lineTo(2, -2)
+    ..quadraticBezierTo(8, -10, 16, -7)
+    ..lineTo(12, 3)
+    ..quadraticBezierTo(7, 0, 0, 7)
+    ..quadraticBezierTo(-7, 0, -12, 3)
+    ..close();
+  static final tag = Path()
+    ..moveTo(-12, -8)
+    ..lineTo(5, -8)
+    ..lineTo(13, 0)
+    ..lineTo(5, 8)
+    ..lineTo(-12, 8)
+    ..close();
+  static const colors = [
+    0xffffdc80,
+    0xffa9dcff,
+    0xffff8fa8,
+    0xffc6a5ff,
+    0xff72eac1
+  ];
+  final brush = Paint();
+  double fade(double y) {
+    final f = ((y - config.fadeStart) / (config.fadeEnd - config.fadeStart))
+        .clamp(0.0, 1.0);
+    return 1 - f * f * (3 - 2 * f);
   }
 
   @override
-  bool shouldRepaint(_Particles old) =>
-      old.effect != effect || old.clock != clock;
+  void paint(Canvas c, Size size) {
+    if (size.isEmpty) return;
+    final type = config.type,
+        t = clock.value * config.speed,
+        h = size.height * config.fadeEnd,
+        n = config.particleCount ?? type.count;
+    c.save();
+    c.clipRect(Rect.fromLTWH(0, 0, size.width, h));
+    if (type == SeasonalType.confetti) {
+      final bursts = min(5, (n / 28).ceil());
+      for (int j = 0; j < bursts; j++) {
+        final age = t * .44 + j / bursts, u = age % 1, a = age.floor();
+        final center = Offset(size.width * (.5 + .34 * sin(a * 3.7 + j * 2.8)),
+            h * (.4 + .22 * cos(a * 1.9 + j * 4.5)) + 30 * u * u);
+        for (int k = 0; k < 24; k++) {
+          final dir = Offset.fromDirection(k * pi / 12);
+          final p = center +
+              dir *
+                  ((1 - pow(1 - u, 3)) *
+                      55 *
+                      config.scale *
+                      (.8 + .2 * sin(j + k * 7)));
+          brush.color = Color(colors[(a + j) % 5]).withAlpha(
+              (220 * sin(pi * u) * fade(p.dy / size.height)).round());
+          c.drawLine(p, p - dir * 5, brush..strokeWidth = 1.4);
+        }
+      }
+    }
+    for (int i = 0; i < n; i++) {
+      final s = (.55 + i * .732 % .85) * config.scale,
+          phase = i * 2.4,
+          v = .65 + i * .413 % .75;
+      final u = (i * .371 + t * type.rate * v) % 1;
+      var y = u * (h + 23 * s) - 23 * s;
+      var x = (i * .618034 % 1) * size.width +
+          sin(t * (.6 + i * .317 % 1) + phase) * type.drift;
+      if (type == SeasonalType.bats) {
+        x = (x + t * 22 * v) % (size.width + 60) - 30;
+        y += sin(t * 2.1 + phase) * 8 * (1 - u);
+      }
+      final alpha =
+          ((.43 + i * .193 % .5) * 255 * fade(y / size.height)).round();
+      if (alpha == 0) continue;
+      Paint ink(int rgb) => brush..color = Color(rgb).withAlpha(alpha);
+      c.save();
+      c.translate(x, y);
+      c.scale(s);
+      final wave = sin(t * 1.6 + phase);
+      switch (type) {
+        case SeasonalType.snow:
+          c.drawCircle(Offset.zero, 2.6, ink(0xffffffff));
+        case SeasonalType.hearts:
+          c.rotate(wave * .32);
+          c.scale(1 + .09 * sin(t * 3.8 + phase));
+          c.drawPath(heart, ink([0xffffb6c8, 0xffff739c, 0xfffff0f4][i % 3]));
+        case SeasonalType.confetti:
+          c.rotate(t * 2 + phase);
+          c.scale(cos(t * 3 + phase), 1);
+          c.drawRect(const Rect.fromLTWH(-2, -5, 4, 10), ink(colors[i % 5]));
+        case SeasonalType.bats:
+          if (i % 3 == 0) {
+            c.drawCircle(Offset.zero, 2 + wave, ink(0xffffc56f));
+          } else {
+            c.rotate(.22 * wave);
+            c.scale(1, .75 + .35 * sin(t * 9 + phase));
+            c.drawPath(bat, ink(0xff130e21));
+            for (final x in [-1.4, 1.4]) {
+              c.drawCircle(Offset(x, -2), .7, ink(0xffffb35e));
+            }
+          }
+        case SeasonalType.eggs:
+          c.rotate(wave * .55);
+          final egg = Path()
+            ..moveTo(0, -11)
+            ..cubicTo(-9, -11, -13, 11, 0, 11)
+            ..cubicTo(13, 11, 9, -11, 0, -11);
+          c.drawPath(egg, ink(colors[i % 5]));
+          c.clipPath(egg);
+          for (double z = -6; z <= 6; z += 6) {
+            if (i.isEven) {
+              c.drawLine(Offset(-9, z), Offset(9, z),
+                  ink(0xffffffff)..strokeWidth = 2);
+            } else {
+              for (double q = -6; q <= 6; q += 6) {
+                c.drawCircle(Offset(q, z), 1.4, ink(0xffffffff));
+              }
+            }
+          }
+        case SeasonalType.discounts:
+          c.rotate(.6 * wave);
+          if (i.isEven) {
+            c.drawPath(tag, ink(0xffd2ff46));
+            c.drawCircle(const Offset(8, 0), 1.5, ink(0xff20252a));
+            c.translate(-3, 0);
+            c.scale(.75);
+          }
+          final p = ink(i.isEven ? 0xff20252a : 0xffe2ff8a)..strokeWidth = 2;
+          c.drawLine(const Offset(-4, 6), const Offset(4, -6), p);
+          for (final d in [-1.0, 1.0]) {
+            c.drawCircle(Offset(4 * d, 3 * d), 2, p);
+          }
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Painter old) =>
+      old.config != config || old.clock != clock;
 }

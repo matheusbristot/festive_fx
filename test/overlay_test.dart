@@ -3,6 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:festive_fx/festive_fx.dart';
 
 void main() {
+  testWidgets('renders each campaign and stops when disabled', (tester) async {
+    for (final type in SeasonalType.values) {
+      await tester.pumpWidget(Directionality(
+          textDirection: TextDirection.ltr,
+          child: SeasonalOverlay(type: type, scale: 1.25, speed: 1.55)));
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CustomPaint), findsOneWidget);
+    }
+    await tester.pumpWidget(const Directionality(
+        textDirection: TextDirection.ltr,
+        child: SeasonalOverlay(enabled: false)));
+    expect(find.byType(CustomPaint), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('passes taps through and stops for reduced motion',
       (tester) async {
     var taps = 0;

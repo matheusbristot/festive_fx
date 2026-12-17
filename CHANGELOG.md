@@ -1,3 +1,3 @@
 ## 0.1.0
 
-* Add snow, confetti, hearts and bats with reduced motion support.
+* Add snow, confetti, hearts, bats, Easter eggs and discount tags with reduced motion support.
