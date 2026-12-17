@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<title>Festive FX · Europa</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf0f4;font-family:system-ui,sans-serif;color:#202b39}
+main{max-width:850px;margin:auto;padding:18px 12px}
+h2{font-size:21px;letter-spacing:-.7px;margin:0 0 5px}
+.desc{font-size:12px;color:#78818e;margin:0 0 17px}
+.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:22px}
+button{font:inherit;cursor:pointer;border:0;transition:.2s}
+.theme{background:white;border:1.5px solid transparent;border-radius:14px;padding:12px 3px;font-size:11px;color:#5e6776;font-weight:600}
+.theme b{display:block;font-size:24px;margin-bottom:5px}
+.theme.active{border-color:var(--accent);color:var(--accent);background:var(--pale);box-shadow:0 3px 10px #00000008}
+.layout{display:flex;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap}
+.phone{width:min(344px,100%);height:646px;border:7px solid #1a1d24;border-radius:40px;overflow:hidden;position:relative;background:#f4f5f8;box-shadow:0 18px 40px #19263828;isolation:isolate}
+
+.phone{background:#fafaf7;color:#162321;font-family:Arial,sans-serif}
+.hero{position:relative;height:319px;color:white;background:linear-gradient(160deg,var(--dark),var(--mid) 60%,var(--light));isolation:isolate}
+.land{position:absolute;width:100%;height:180px;bottom:0;z-index:-1}
+.row,.status,.payment,.tools,.dock{display:flex;align-items:center;justify-content:space-between}
+.status{padding:12px 21px;font:bold 11px system-ui}
+.row{padding:9px 18px}
+.monogram,.token,.tools i{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:#ffffff26;font:bold 11px system-ui}
+.brand{font:bold 19px Georgia;letter-spacing:-1px}
+svg{vertical-align:middle}
+.total{text-align:center;margin:16px auto 0;font-size:12px}
+.total strong{display:block;font-size:41px;letter-spacing:-2px;font-weight:500;margin:7px auto 12px}
+.total small{font-size:25px;letter-spacing:-1px}
+.iban{font-size:10px;letter-spacing:1px;background:#0002;padding:6px 10px;border-radius:15px}
+.tools{position:absolute;bottom:22px;left:7%;width:86%;text-align:center;font-size:11px}
+.tools i{margin:0 auto 6px;background:#fffffff2;width:41px;height:41px;color:var(--dark)}
+.ledger{padding:16px 18px}
+.promo{display:flex;align-items:center;gap:11px;background:var(--pale);color:var(--accent);border-radius:15px;padding:12px;font-size:13px}
+.promo small,.payment small{display:block;font-size:11px;margin-top:4px;font-weight:400}
+.promo svg:last-child{margin-left:auto}
+h4{margin:19px 0 7px;font-size:16px;letter-spacing:-.55px}
+.payment{gap:10px;padding:9px 0;font-size:13px;font-weight:600}
+.payment div{flex:1}
+.payment small{color:#6a726f}
+.token{background:#eeeae1}
+.payment:last-child .token{background:#dce9ef}
+.dock{border-top:1px solid #e7e8e4;padding:13px 23px;color:#707775;text-align:center;font-size:10px;position:absolute;bottom:0;width:100%;background:white}
+.dock svg{display:block;margin:0 auto 5px}
+.dock span:first-child{color:var(--accent);font-weight:bold}
+canvas{width:100%;height:100%;position:absolute;inset:0;z-index:5;pointer-events:none}
+.guide{position:absolute;left:0;right:0;z-index:6;border-top:1px dashed #ffc44d;pointer-events:none;display:none}
+.guide span{position:absolute;right:6px;top:-19px;background:#fff1c9;color:#694500;font-size:10px;padding:2px 7px;border-radius:5px}
+.panel{width:min(320px,100%);background:white;border-radius:23px;padding:20px;border:1px solid #e3e7ed}
+.panelTitle{display:flex;gap:12px;align-items:center}
+.badge{background:var(--pale);border-radius:14px;width:46px;height:46px;display:grid;place-items:center;font-size:24px}
+.panel h3{font-size:17px;margin:0;letter-spacing:-.4px}
+.panel small{font-size:11px;color:#7f8997}
+.info{font-size:12px;line-height:1.55;color:#697586;min-height:38px;margin:14px 0}
+.presets{display:flex;gap:6px}
+.presets button,.buttons button{flex:1;padding:10px 5px;border-radius:11px;background:#f0f2f5;color:#657081;font-size:12px;font-weight:600}
+.presets .selected,.buttons .primary{background:var(--accent);color:white}
+.control{margin:15px 0}
+label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:550}
+output{padding:3px 8px;border-radius:6px;color:var(--accent);background:var(--pale);font-weight:650;font-size:11px}
+input{accent-color:var(--accent);cursor:pointer}
+input[type=range]{width:100%;margin:9px 0 0}
+.check{justify-content:flex-start;gap:7px;margin:12px 0;font-weight:400}
+.buttons{display:flex;gap:8px;margin-top:14px}
+.buttons button{padding:13px 5px}
+.code{background:#17232e;color:#c3e6d6;border-radius:13px;padding:13px;font:11px/1.65 monospace;margin-top:15px;white-space:pre-wrap}
+@media(max-width:650px){
+.themes{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:15px}
+.theme{padding:8px 1px}
+.theme b{font-size:21px;margin-bottom:2px}
+main{padding:14px 10px}
+.layout{gap:18px}
+.panel{width:min(344px,100%)}
+}
+</style>
+</head>
+<body>
+<main>
+<h2>Festive FX · Europa</h2>
+<p class="desc">Conta em euros · Dublin, Irlanda · <a href="index.html">Ver versão brasileira</a></p>
+<div class="themes" id="themes"></div>
+<div class="layout">
+<div class="phone">
+<div lang="en-IE">
+<div class="hero">
+<div class="status"><span>9:41</span><span>▂▄▆  5G ▰</span></div>
+<div class="row"><span class="monogram">MB</span><span class="brand">Fjord</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17Q6 14 6 9A6 6 0 0 1 18 9Q18 14 20 17ZM10 21H14"/></svg></div>
+<div class="total">Main account · EUR<strong>€4,820<small>.35</small></strong><span class="iban">IE •••• 3042</span></div>
+<svg class="land" viewBox="0 0 330 180" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="266" cy="49" r="31" fill="var(--gold)" opacity=".93"/>
+<path fill="var(--light)" d="M0 56L36 31L80 65L124 54L184 92L229 59L263 69L305 35L330 47V180H0Z"/>
+<path fill="var(--mid)" d="M0 76L50 51L113 96L146 102L210 83L235 95L330 56V180H0Z"/>
+<path fill="var(--gold)" opacity=".45" d="M0 108H330V180H0Z"/>
+<path fill="var(--dark)" d="M0 68L40 85L70 84L144 118L61 125L181 180H0ZM330 70L281 98L191 123L268 130L140 180H330Z"/>
+<path stroke="white" opacity=".46" d="M140 112h62m-45 5h27m-59 12h96m-72 9h52"/>
+</svg><div class="tools"><span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19M12 5V19"/></svg></i>Top up</span><span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M6 5H19V18"/></svg></i>Send</span><span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19M18 19H5V6"/></svg></i>Request</span><span><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8H21L16 3M21 16H3L8 21"/></svg></i>Exchange</span></div></div>
+<div class="ledger">
+<div class="promo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H21V21H3ZM2 6H22V10H2ZM12 21V6C2 6 8 -3 12 6C16 -3 22 6 12 6"/></svg><div><b id="headline"></b><small id="subtitle"></small></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L15 12L9 18"/></svg></div>
+<h4>Recent activity</h4>
+<div class="payment"><span class="token"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8H17V14Q17 19 12 19H8Q3 19 3 14ZM17 9H19Q24 12 17 14M7 3V5M12 3V5"/></svg></span><div>Canal Coffee<small>Dublin · 09:12</small></div>−€4.20</div>
+<div class="payment"><span class="token"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H19V17H5ZM5 11H19M8 17L5 21M16 17L19 21M9 14H9.1M15 14H15.1"/></svg></span><div>Irish Rail<small>Yesterday · 18:30</small></div>−€12.50</div>
+</div><div class="dock"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H14V14H10V21H3Z"/></svg>Home</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5H22V19H2ZM2 10H22M5 15H9"/></svg>Cards</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M12 20V4M19 20V8"/></svg>Insights</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H21V21H3ZM2 6L12 2L22 6M8 13V18M16 13V18"/></svg>Savings</span></div></div>
+<canvas id="canvas"></canvas>
+<div class="guide" id="startGuide"><span></span></div>
+<div class="guide" id="endGuide"><span></span></div>
+</div>
+<section class="panel">
+<div class="panelTitle">
+<div class="badge" id="badge"></div>
+<div><h3 id="campaign"></h3><small id="effect"></small></div>
+</div>
+<p id="info" class="info"></p>
+<div class="presets">
+<button data-level="0">Suave</button>
+<button data-level="1" class="selected">Natural</button>
+<button data-level="2">Intensa</button>
+</div>
+<div class="control"><label>Quantidade <output id="countVal"></output></label><input aria-label="Quantidade" type="range" id="count" min="3" max="180"></div>
+<div class="control"><label>Velocidade <output id="speedVal"></output></label><input aria-label="Velocidade" type="range" id="speed" min=".2" max="3" step=".05"></div>
+<div class="control"><label>Tamanho <output id="sizeVal"></output></label><input aria-label="Tamanho" type="range" id="size" min=".3" max="2.5" step=".05"></div>
+<div class="control"><label>Início do fade <output id="startVal"></output></label><input aria-label="Início do fade" type="range" id="start" min="5" max="90"></div>
+<div class="control"><label>Desaparecimento total <output id="endVal"></output></label><input aria-label="Desaparecimento total" type="range" id="end" min="10" max="100"></div>
+<label class="check"><input type="checkbox" id="guides"> Mostrar limites da animação</label>
+<label class="check"><input type="checkbox" id="neutral"> Usar cores neutras no app</label>
+<div class="buttons"><button class="primary" id="pause">Ⅱ Pausar</button><button id="reset">↻ Reiniciar</button></div>
+<div class="code" id="code"></div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const themes=[
+{emoji:'🎄',name:'Natal',type:'snow',effect:'SnowParticle',colors:['#062c26','#0c493a','#287758','#146046','#e7f3eb','#f5d696'],tag:'BOAS FESTAS',title:'Feliz<br>Natal!',sub:'Que não faltem motivos<br>para celebrar.',offer:'Ofertas de Natal',detail:'Presentes para quem você ama',icon:'🎁',n:80,info:'Flocos de neve com profundidade, velocidades variadas e uma leve oscilação causada pelo vento.'},
+{emoji:'❤️',name:'Namorados',type:'hearts',effect:'HeartParticle',colors:['#621837','#a92d58','#de6986','#b62b59','#fce8ef','#ffcedc'],tag:'12 DE JUNHO',title:'Amor em<br>cada gesto.',sub:'Surpreenda quem faz<br>seu coração bater.',offer:'Especial de Namorados',detail:'Experiências para compartilhar',icon:'💌',n:23,info:'Corações com tamanhos variados, pulsação delicada e movimento lateral suave.'},
+{emoji:'🎆',name:'Ano Novo',type:'confetti',effect:'ConfettiParticle',colors:['#101b43','#253672','#6550a4','#45449a','#eeecfc','#ffe096'],tag:'BOAS-VINDAS A 2027',title:'Feliz<br>Ano Novo!',sub:'Novos sonhos.<br>Novas conquistas.',offer:'Comece o ano planejando',detail:'Conheça suas metas financeiras',icon:'✨',n:65,info:'Confetes giratórios com pequenos fogos de artifício dourados e coloridos ao fundo.'},
+{emoji:'🎃',name:'Halloween',type:'bats',effect:'BatParticle',colors:['#190f2e','#342052','#6b3883','#7436a6','#f1e8fa','#ffb45a'],tag:'31 DE OUTUBRO',title:'Doces ou<br>travessuras?',sub:'Uma surpresa<br>de arrepiar.',offer:'Ofertas assustadoras',detail:'Descontos de outro mundo',icon:'👻',n:16,info:'Morcegos com batimento de asas, trajetória curva e pequenas faíscas alaranjadas.'},
+{emoji:'🐰',name:'Páscoa',type:'eggs',effect:'EasterEggParticle',colors:['#493577','#755baa','#af8bca','#7751a0','#f3ebfc','#ffdf99'],tag:'TEMPO DE RENOVAR',title:'Feliz<br>Páscoa!',sub:'Compartilhe momentos<br>mais doces.',offer:'Uma Páscoa mais doce',detail:'Benefícios para toda a família',icon:'🍫',n:21,info:'Ovinhos em tons pastel, com estampas variadas e uma rotação suave durante a queda.'},
+{emoji:'🏷️',name:'Black Friday',type:'discounts',effect:'DiscountParticle',colors:['#090b0e','#191d23','#353c43','#222831','#e9edf1','#d2ff46'],tag:'POR TEMPO LIMITADO',title:'Black<br>Friday',sub:'Grandes ofertas.<br>Mais economia.',offer:'Descontos exclusivos',detail:'Aproveite nossas ofertas',icon:'🛍️',n:26,info:'Etiquetas, símbolos de porcentagem e pequenos detalhes em verde-limão com movimento dinâmico.'}
+];
+const heartPath='M0 10C-4 6-13 0-11-6C-9-13-2-12 0-7C3-12 10-13 12-6C14 0 5 6 0 10Z';
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),TAU=Math.PI*2;
+let W,H,t=0,active=0,paused=matchMedia("(prefers-reduced-motion: reduce)").matches,last=performance.now(),config={};
+const particles=Array.from({length:180},()=>({x:Math.random(),y:Math.random(),s:.55+Math.random()*.85,v:.65+Math.random()*.75,phase:Math.random()*TAU,f:.6+Math.random(),a:.43+Math.random()*.5,c:Math.floor(Math.random()*100)}));
+const heart=new Path2D(heartPath);
+const palettes=[[],['#ffb6c8','#ff739c','#fff0f4','#f04475','#ffd3df'],['#ffdc80','#a9dcff','#ff8fa8','#c6a5ff','#72eac1','#fff'],[],['#f9dc91','#ffb5cb','#b9eecf','#c9b6fc','#a3dff8'],['#d2ff46','#ffffff','#e2ff8a']];
+function resize(){
+const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);
+W=r.width;H=r.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw();
+}
+new ResizeObserver(resize).observe(canvas);
+function colors(){
+const c=themes[$('neutral').checked?0:active].colors;
+const neutral=['#162437','#263d56','#395571','#34516e','#e9eff6','#e9eff6'];
+['dark','mid','light','accent','pale','gold'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,($('neutral').checked?neutral:c)[i]));
+}
+function renderTheme(i){
+active=i;t=0;const a=themes[i];colors();
+document.querySelectorAll('.theme').forEach((b,j)=>b.classList.toggle('active',i===j));
+const promos=[['Christmas savings','Set aside a little for gifts'],['Valentine’s Day','Plan a date for 14 February'],['New year, new goals','Create a savings pot'],['Halloween weekend','Set a spending limit'],['Easter break','Save for your next trip'],['Black Friday','Check your shopping budget']];
+$('headline').textContent=promos[i][0];$('subtitle').textContent=promos[i][1];
+$('badge').textContent=a.emoji;$('campaign').textContent=i===1?'Dia dos Namorados':a.name;$('effect').textContent=a.effect;$('info').textContent=a.info;
+preset(1);
+}
+themes.forEach((a,i)=>{
+const b=document.createElement('button');b.className='theme';b.innerHTML=`<b>${a.emoji}</b>${a.name}`;b.onclick=()=>renderTheme(i);$('themes').appendChild(b);
+});
+const keys=['count','speed','size','start','end'];
+function update(k){
+if(+$('start').value>=+$('end').value){
+if(k==='start')$('end').value=+$('start').value+5;
+else $('start').value=+$('end').value-5;
+}
+keys.forEach((name,i)=>{
+config[name]=+$(name).value;
+$(name+'Val').textContent=config[name].toLocaleString('pt-BR')+['','×','×','%','%'][i];
+});
+['start','end'].forEach(key=>{
+const g=$(key+'Guide');g.style.top=config[key]+'%';g.style.display=$('guides').checked?'block':'none';g.firstElementChild.textContent=(key==='start'?'Início ':'Fim ')+config[key]+'%';
+});
+$('code').textContent=`SeasonalOverlay(\n  type: SeasonalType.${themes[active].type},\n  particleCount: ${config.count},\n  speed: ${config.speed.toFixed(2)},\n  scale: ${config.size.toFixed(2)},\n  fadeStart: ${(config.start/100).toFixed(2)},\n  fadeEnd: ${(config.end/100).toFixed(2)},\n)`;
+draw();
+}
+function preset(i){
+const n=themes[active].n;
+const values=[[Math.round(n*.5),.65,.8,30,50],[n,1,1,35,55],[Math.round(n*1.9),1.55,1.25,40,65]][i];
+keys.forEach((k,j)=>$(k).value=values[j]);
+document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('selected',+b.dataset.level===i));update();
+}
+function fade(y){
+const u=Math.max(0,Math.min(1,(y/H*100-config.start)/(config.end-config.start)));
+return 1-u*u*(3-2*u);
+}
+function circle(x,y,r,color){
+ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill();
+}
+function star(x,y,r,color){
+ctx.beginPath();
+for(let j=0;j<8;j++){const a=j*Math.PI/4;const d=j%2?r*.28:r;ctx.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}
+ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function fireworks(){
+const bursts=Math.min(5,Math.ceil(config.count/28));
+for(let j=0;j<bursts;j++){
+let u=(t*.44+j/bursts)%1;
+const cycle=Math.floor(t*.44+j/bursts);
+const x=W*(.16+.68*(.5+.5*Math.sin(cycle*3.7+j*2.8)));
+const y=H*config.end/100*(.18+.44*(.5+.5*Math.cos(cycle*1.9+j*4.5)));
+const radius=(1-(1-u)**3)*55*config.size;
+ctx.save();
+for(let k=0;k<24;k++){
+const a=k*TAU/24;
+const d=radius*(.8+.2*Math.sin(j+k*7));
+const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d+u*u*30;
+ctx.globalAlpha=Math.sin(Math.PI*u)*.88*fade(py);
+ctx.strokeStyle=palettes[2][(j+cycle)%6];ctx.lineWidth=1.3;
+ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-Math.cos(a)*5,py-Math.sin(a)*5);ctx.stroke();
+}
+ctx.restore();
+}
+}
+function draw(){
+if(!W||!config.count)return;
+ctx.clearRect(0,0,W,H);
+const bottom=H*config.end/100;
+ctx.save();ctx.beginPath();ctx.rect(0,0,W,bottom);ctx.clip();
+if(active===2)fireworks();
+for(let i=0;i<config.count;i++){
+const p=particles[i],s=p.s*config.size;
+const base=[.125,.095,.175,.12,.103,.145][active];
+let u=(p.y+t*base*p.v)%1;
+let y=-23*s+u*(bottom+23*s);
+let x=p.x*W+Math.sin(t*p.f+p.phase)*[13,18,15,35,12,12][active];
+if(active===3){x=((p.x*W+t*22*p.v+Math.sin(t*p.f)*18)%(W+60)+W+60)%(W+60)-30;y+=Math.sin(t*2.1+p.phase)*8*(1-u)}
+const opacity=fade(y)*p.a;
+if(opacity<.005)continue;
+ctx.save();ctx.globalAlpha=opacity;ctx.translate(x,y);
+const palette=palettes[active],color=palette[p.c%palette.length];
+switch(active){
+case 0:
+circle(0,0,2.6*s,'#fff');break;
+case 1:{
+const pulse=1+.09*Math.sin(t*3.8+p.phase);
+ctx.rotate(Math.sin(t*1.4+p.phase)*.32);ctx.scale(s*.6*pulse,s*.6*pulse);
+ctx.fillStyle=color;ctx.fill(heart);
+ctx.strokeStyle='#ffffff90';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-8,-5);ctx.quadraticCurveTo(-7,-8,-4,-8);ctx.stroke();
+break;}
+case 2:
+ctx.rotate(t*p.f*2+p.phase);ctx.scale(s*Math.cos(t*3+p.phase),s);ctx.fillStyle=color;
+if(i%5===0)star(0,0,4,color);else ctx.fillRect(-2,-5,4,10);break;
+case 3:{
+if(i%3===0){star(0,0,3*s*(1+.3*Math.sin(t*4+p.phase)),'#ffc56f');break;}
+const wing=Math.sin(t*9+p.phase)*5;
+ctx.scale(s*.93,s*.93);ctx.rotate(Math.sin(t*2+p.phase)*.22);
+ctx.fillStyle='#130e21';ctx.beginPath();
+ctx.moveTo(-2,-2);ctx.quadraticCurveTo(-8,-10+wing,-16,-6+wing);ctx.quadraticCurveTo(-12,-3+wing,-12,3+wing*.5);
+ctx.quadraticCurveTo(-7,0,-6,5);ctx.lineTo(0,7);ctx.lineTo(6,5);
+ctx.quadraticCurveTo(7,0,12,3+wing*.5);ctx.quadraticCurveTo(12,-3+wing,16,-6+wing);ctx.quadraticCurveTo(8,-10+wing,2,-2);
+ctx.lineTo(3,-7);ctx.lineTo(0,-4);ctx.lineTo(-3,-7);ctx.closePath();ctx.fill();
+circle(-1.3,-2,.65,'#ffb35e');circle(1.3,-2,.65,'#ffb35e');break;}
+case 4:{
+ctx.rotate(Math.sin(t*1.6+p.phase)*.55);ctx.scale(s*.86,s*.86);
+ctx.beginPath();ctx.moveTo(0,-12);ctx.bezierCurveTo(-6,-12,-10,-2,-9,4);ctx.bezierCurveTo(-8,14,8,14,9,4);ctx.bezierCurveTo(10,-2,6,-12,0,-12);
+ctx.fillStyle=color;ctx.fill();ctx.clip();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
+if(i%3===0){for(let z=-8;z<=8;z+=6){ctx.beginPath();ctx.moveTo(-10,z);ctx.lineTo(10,z);ctx.stroke()}}
+else if(i%3===1){for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)circle(j*6,q*6,1.45,'#fff9')}
+else{ctx.beginPath();ctx.moveTo(-10,2);ctx.lineTo(-5,-2);ctx.lineTo(0,2);ctx.lineTo(5,-2);ctx.lineTo(10,2);ctx.stroke()}
+break;}
+case 5:
+ctx.rotate(Math.sin(t*1.8+p.phase)*.6);ctx.scale(s,s);
+if(i%3===0){star(0,0,4,color)}
+else if(i%3===1){ctx.font='bold 17px system-ui';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('%',0,0)}
+else{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-12,-8);ctx.lineTo(5,-8);ctx.lineTo(13,0);ctx.lineTo(5,8);ctx.lineTo(-12,8);ctx.closePath();ctx.fill();circle(8,0,1.6,'#20252a');ctx.fillStyle='#20252a';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('%',-3,0)}
+break;
+}
+ctx.restore();
+}
+ctx.restore();
+}
+keys.forEach(k=>$(k).oninput=()=>{document.querySelectorAll('[data-level]').forEach(b=>b.classList.remove('selected'));update(k)});
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>preset(+b.dataset.level));
+$('guides').onchange=()=>update();
+$('neutral').onchange=colors;
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Continuar':'Ⅱ Pausar'};
+$('reset').onclick=()=>{paused=false;$('pause').textContent='Ⅱ Pausar';t=0;preset(1)};
+function loop(now){
+const dt=Math.min(.05,(now-last)/1000);last=now;
+if(!paused){t+=dt*config.speed;draw()}
+requestAnimationFrame(loop);
+}
+resize();renderTheme(0);if(paused)$("pause").textContent="▶ Continuar";requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@ MIT © 2026 Matheus Bristot. Include the [license](LICENSE) when redistributing.
 
 ## Interactive preview
 
-Open [the Canvas demo](docs/index.html) in a browser. Select a campaign, adjust the sliders and copy the generated Dart widget into a bounded Stack using Positioned.fill. The web preview is a visual reference. Flutter draws its own shapes.
+Open the [Brazilian](docs/index.html) or [European](docs/europe.html) Canvas demo in a browser. Select a campaign, adjust the sliders and copy the generated Dart widget into a bounded Stack using Positioned.fill. The web preview is a visual reference. Flutter draws its own shapes.
 
 | SeasonalType | Default count | Motion |
 | --- | ---: | --- |
