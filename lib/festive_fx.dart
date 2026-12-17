@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 
 /// Default particle count, descent rate and horizontal drift per campaign.
 enum SeasonalType {
@@ -22,6 +23,7 @@ class SeasonalOverlay extends StatelessWidget {
       this.child = const SizedBox.expand(),
       this.type = SeasonalType.snow,
       this.enabled = true,
+      this.paused = false,
       this.particleCount,
       this.speed = 1,
       this.scale = 1,
@@ -33,7 +35,14 @@ class SeasonalOverlay extends StatelessWidget {
         assert(fadeStart >= 0 && fadeStart < fadeEnd && fadeEnd <= 1);
   final Widget child;
   final SeasonalType type;
+
+  /// Removes the animation layer entirely when false.
   final bool enabled;
+
+  /// Freezes the frame while retaining the current animation time.
+  final bool paused;
+
+  /// Defaults to the selected campaign’s particle count.
   final int? particleCount;
   final double speed, scale, fadeStart, fadeEnd;
   @override
@@ -54,32 +63,56 @@ class _Layer extends StatefulWidget {
 }
 
 class _LayerState extends State<_Layer> with SingleTickerProviderStateMixin {
-  late final clock = AnimationController.unbounded(vsync: this)
-    ..animateWith(_Seconds());
+  final clock = ValueNotifier<double>(0);
+  Duration previous = Duration.zero;
+  late final Ticker ticker = createTicker((elapsed) {
+    final delta = elapsed - previous;
+    previous = elapsed;
+    clock.value += delta.inMicroseconds /
+        Duration.microsecondsPerSecond *
+        widget.config.speed;
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.config.paused) ticker.start();
+  }
+
+  @override
+  void didUpdateWidget(_Layer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.config.type != widget.config.type) clock.value = 0;
+    if (widget.config.paused != oldWidget.config.paused) {
+      previous = Duration.zero;
+      if (widget.config.paused) {
+        ticker.stop();
+      } else {
+        ticker.start();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) =>
       CustomPaint(painter: _Painter(clock, widget.config));
+
   @override
   void dispose() {
+    ticker.dispose();
     clock.dispose();
     super.dispose();
   }
 }
 
-class _Seconds extends Simulation {
-  _Seconds();
-  @override
-  double x(double time) => time;
-  @override
-  double dx(double time) => 1;
-  @override
-  bool isDone(double time) => false;
-}
-
 class _Painter extends CustomPainter {
   _Painter(this.clock, this.config) : super(repaint: clock);
-  final Animation<double> clock;
+  final ValueNotifier<double> clock;
   final SeasonalOverlay config;
+  static final egg = Path()
+    ..moveTo(0, -11)
+    ..cubicTo(-9, -11, -13, 11, 0, 11)
+    ..cubicTo(13, 11, 9, -11, 0, -11);
   static final heart = Path()
     ..moveTo(0, 7)
     ..cubicTo(-16, -4, -4, -11, 0, -5)
@@ -121,7 +154,7 @@ class _Painter extends CustomPainter {
   void paint(Canvas c, Size size) {
     if (size.isEmpty) return;
     final type = config.type,
-        t = clock.value * config.speed,
+        t = clock.value,
         h = size.height * config.fadeEnd,
         n = config.particleCount ?? type.count;
     c.save();
@@ -172,7 +205,8 @@ class _Painter extends CustomPainter {
         case SeasonalType.hearts:
           c.rotate(wave * .32);
           c.scale(1 + .09 * sin(t * 3.8 + phase));
-          c.drawPath(heart, ink([0xffffb6c8, 0xffff739c, 0xfffff0f4][i % 3]));
+          c.drawPath(
+              heart, ink(const [0xffffb6c8, 0xffff739c, 0xfffff0f4][i % 3]));
         case SeasonalType.confetti:
           c.rotate(t * 2 + phase);
           c.scale(cos(t * 3 + phase), 1);
@@ -184,16 +218,12 @@ class _Painter extends CustomPainter {
             c.rotate(.22 * wave);
             c.scale(1, .75 + .35 * sin(t * 9 + phase));
             c.drawPath(bat, ink(0xff130e21));
-            for (final x in [-1.4, 1.4]) {
+            for (final x in const [-1.4, 1.4]) {
               c.drawCircle(Offset(x, -2), .7, ink(0xffffb35e));
             }
           }
         case SeasonalType.eggs:
           c.rotate(wave * .55);
-          final egg = Path()
-            ..moveTo(0, -11)
-            ..cubicTo(-9, -11, -13, 11, 0, 11)
-            ..cubicTo(13, 11, 9, -11, 0, -11);
           c.drawPath(egg, ink(colors[i % 5]));
           c.clipPath(egg);
           for (double z = -6; z <= 6; z += 6) {
@@ -216,7 +246,7 @@ class _Painter extends CustomPainter {
           }
           final p = ink(i.isEven ? 0xff20252a : 0xffe2ff8a)..strokeWidth = 2;
           c.drawLine(const Offset(-4, 6), const Offset(4, -6), p);
-          for (final d in [-1.0, 1.0]) {
+          for (final d in const [-1.0, 1.0]) {
             c.drawCircle(Offset(4 * d, 3 * d), 2, p);
           }
       }

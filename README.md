@@ -35,3 +35,18 @@ Open the [main demo](docs/index.html) in a browser. Select a campaign, adjust th
 The default fade starts at 35% of the available height and ends at 55%. Set fadeStart and fadeEnd between 0 and 1 in ascending order. Use positive values for speed, scale and particleCount.
 
 For a second layout, try the [European banking demo](docs/europe.html).
+
+## Run the Flutter example
+
+From the repository root, run:
+
+```sh
+flutter pub get
+flutter test
+cd example
+flutter pub get
+flutter test
+flutter run -d chrome
+```
+
+The example uses the local package. Change campaigns, speed, particle count, scale and fade bounds. Set `paused: true` to freeze the overlay, or `enabled: false` to remove the animation layer. The package uses only Dart and Flutter. The HTML previews are separate from the library.
