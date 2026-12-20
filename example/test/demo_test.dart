@@ -1,3 +1,5 @@
+// Keep the example SDK-only and compatible with Flutter 3.22.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:festive_fx_example/main.dart' as app;

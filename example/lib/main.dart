@@ -1,4 +1,6 @@
 import 'package:festive_fx/festive_fx.dart';
+// Keep the example SDK-only and compatible with Flutter 3.22.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 void main() =>
